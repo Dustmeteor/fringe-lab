@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Fringe Lab · 杨氏双缝干涉</title>
+<style>
+:root{--bg:#f5f5f0;--ink:#16262e;--muted:#53636a;--line:#dce1dd;--blue:#086259;--paper:#fff;--panel:#10191f;--light:#aff2da;--finger:44px;--r:20px;font-family:Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums;line-height:1.6;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}body{min-height:100vh}
+button,select,input{font:inherit;line-height:1.3;color:inherit}
+button,select{cursor:pointer}button{background:none;border:0;padding:0}
+button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #24998d;outline-offset:3px}
+.wrap{max-width:1200px;margin:auto;padding:0 clamp(16px,4.5vw,56px) 36px}
+header,footer,.row,.range-head,.toolbar,.readout,.settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:77px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px;font-size:20px;font-weight:720;letter-spacing:-.8px}
+.mark{width:32px;height:32px;color:var(--blue)}
+.sub{font-size:12px;color:var(--muted);letter-spacing:.05em}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:30px 0 24px}
+h1{font-size:clamp(29px,3.5vw,42px);line-height:1.25;font-weight:750;letter-spacing:-.04em}
+.lead{font-size:14px;color:var(--muted);margin-top:9px}
+.btn{display:inline-flex;gap:7px;align-items:center;justify-content:center;font-size:14px;font-weight:600;border:1px solid #bccbc7;color:var(--blue);background:transparent;padding:0 14px;border-radius:10px;min-height:42px;white-space:nowrap}
+.btn:hover{background:#e5eeea}.btn:disabled{opacity:.48;cursor:not-allowed}.btn svg{width:17px;height:17px}
+.workspace{display:grid;grid-template-columns:minmax(0,1.94fr) minmax(302px,1fr);gap:18px}
+.display,.settings{border-radius:var(--r);min-width:0}
+.display{background:var(--panel);color:#f9fafa;padding:22px 25px 20px;display:flex;flex-direction:column}
+h2{font-size:17px;font-weight:650;letter-spacing:-.02em}
+.toolbar{margin-bottom:10px}.toolbar h2{font-size:16px}
+select{border:1px solid #47545a;background:#1b2930;border-radius:8px;padding:6px 9px;color:#edf3f2;font-size:13px;min-height:36px}
+#plot{display:block;width:100%;height:300px;touch-action:pan-y;cursor:crosshair;border-radius:8px}
+.probe{border-top:1px solid #2b3941;padding-top:14px;margin-top:auto}
+.readout{font-size:13px;color:#acbec4;flex-wrap:wrap;column-gap:6px;row-gap:4px}
+.readout strong{font-size:16px;font-weight:600;color:#f2f8f7;margin-left:5px}
+#level{color:var(--light)}
+#position{accent-color:var(--light);width:100%;margin:3px 0 0;display:block;height:30px}
+.hint{color:#a0b2b9;font-size:12px;margin-bottom:0}
+.settings{background:var(--paper);border:1px solid var(--line);padding:22px 24px}
+.reset{color:var(--blue);font-weight:600;min-height:34px;font-size:13px}
+.reset:hover{text-decoration:underline}
+.metric{background:#e5f3ed;border-radius:14px;padding:14px 17px;margin:12px 0 16px;color:#135f55}
+.metric .small{font-size:13px;font-weight:550}
+.metric strong{font-size:clamp(30px,3.1vw,40px);line-height:1.25;letter-spacing:-.03em;font-weight:620}
+.metric .unit{font-size:17px;margin-left:6px}
+.range-head{font-size:14px;font-weight:600}
+.range-head em{font-family:Georgia,serif;font-size:17px;font-weight:400;margin-left:3px}
+.field{margin:14px 0 0}
+.field input[type=number]{width:92px;border-radius:8px;border:1px solid #ccd6d3;background:#fafbf9;padding:6px;text-align:right;appearance:textfield;-moz-appearance:textfield;font-size:16px;font-weight:500}
+.field input::-webkit-inner-spin-button,.field input::-webkit-outer-spin-button{-webkit-appearance:none}
+.field .val{display:flex;align-items:center;gap:6px}
+.field small{font-size:12px;font-weight:500;width:27px;color:var(--muted)}
+input[type=range]{accent-color:var(--blue);width:100%;height:30px;margin:2px 0;cursor:pointer;display:block}
+.limits{font-size:11px;color:var(--muted);line-height:1.1;display:flex;justify-content:space-between}
+.err{font-size:12px;color:#a43916;font-weight:550}.err:not(:empty){margin-top:5px}
+[aria-invalid=true]{border-color:#ae4b33!important;background:#fff3ed!important}
+.notes{margin-top:18px;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:18px}
+.note{border:1px solid var(--line);border-radius:var(--r);padding:22px 25px;background:var(--paper)}
+.note p{font-size:14px;color:var(--muted)}
+.note strong{color:var(--ink)}
+.eq{font:italic 22px/1.4 Georgia,serif;margin:15px 0 12px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;color:var(--blue)}
+.frac{display:inline-grid;vertical-align:middle;text-align:center;line-height:1.07;font-size:.94em}
+.frac span:first-child{border-bottom:1px solid;padding:0 .3em 3px}
+.frac span+span{padding-top:3px}
+table{margin:10px 0 6px;border-collapse:collapse;width:100%;font-size:14px;text-align:right}
+th,td{padding:7px 0;border-bottom:1px solid #e7ebe9}
+th{color:var(--muted);font-weight:500;font-size:12px}
+th:first-child,td:first-child{text-align:left}
+footer{font-size:12px;color:var(--muted);margin-top:22px}
+.notice{font-size:12px;color:var(--blue);text-align:right}
+@media(max-width:830px){.wrap{max-width:700px}.workspace,.notes{grid-template-columns:1fr}.settings{padding:20px 22px}.hero{align-items:center}.field{margin:12px 0}.metric{display:flex;align-items:center;justify-content:space-between;gap:8px}.field input[type=number]{width:86px}.range-head{font-size:15px}.metric strong{font-size:31px}}
+@media(max-width:520px){header{height:60px}.brand{font-size:18px}.mark{width:28px;height:28px}.hero{align-items:flex-start;position:relative;margin:19px 0 17px}.hero h1{font-size:26px;padding-right:90px}.lead{font-size:13px}.btn{position:absolute;right:0;top:0;font-size:13px;min-height:34px;gap:4px;padding:0 9px}.btn svg{width:14px}.sub{font-size:11px;letter-spacing:0}.display{padding:16px 12px 13px}.toolbar,.probe{margin-left:4px;margin-right:4px}.toolbar{margin-bottom:4px}#plot{height:236px}.probe{padding-top:10px}.readout,.hint{font-size:12px}.readout strong{font-size:14px;margin-left:3px}.settings,.note{padding:16px}.workspace,.notes{gap:12px}.notes{margin-top:12px}.metric{margin:8px 0 12px}.metric strong{font-size:28px}.metric .unit{font-size:15px}.field{margin-top:10px}footer{align-items:flex-start;flex-direction:column;gap:3px}select{font-size:12px}}
+@media(max-width:360px){.hero h1{font-size:23px}.sub{display:none}.metric .small{font-size:12px}.metric{padding:12px 10px}.metric strong{font-size:24px}.hint{font-size:11px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><svg class="mark" aria-hidden="true" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M6 13v6m5-10v14m5-18v22m5-18v14m5-10v6" stroke="#d7fae9" stroke-width="2.8" stroke-linecap="round"/></svg>Fringe Lab</div>
+  <div class="sub">物理可视化 · 波动光学</div>
+</header>
+<main>
+  <div class="hero">
+    <div><h1>杨氏双缝干涉</h1><p class="lead">保持屏距和波长不变，把双缝间距加倍，亮纹会靠得更近吗？</p></div>
+    <button id="save" class="btn"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>导出 CSV</button>
+  </div>
+  <noscript>请在支持 JavaScript 的浏览器中打开此文件，才能计算条纹。</noscript>
+  <div class="workspace">
+    <section class="display" aria-labelledby="screen-title">
+      <div class="toolbar">
+        <h2 id="screen-title">观察屏与光强</h2>
+        <select id="span" aria-label="屏上坐标显示范围">
+          <option value="2">视野 ±2 mm</option>
+          <option value="4" selected>视野 ±4 mm</option>
+          <option value="8">视野 ±8 mm</option>
+        </select>
+      </div>
+      <canvas id="plot" role="img" aria-label="上方为屏上条纹，下方为对应的相对光强，横轴是距屏中心的位置。"></canvas>
+      <div class="probe">
+        <div class="readout"><span>探针位置 <strong id="location">0 mm</strong></span><span>相对光强 <strong id="level">1.0000</strong></span></div>
+        <input type="range" aria-label="探针位置，单位毫米" id="position" min="-4" max="4" step="0.001" value="0">
+        <p class="hint" id="probe-hint">在图上点选读数，或聚焦滑块后用方向键微调。</p>
+      </div>
+    </section>
+    <section class="settings" aria-labelledby="control-title">
+      <div class="settings-head"><h2 id="control-title">实验参数</h2><button class="reset" id="reset">恢复初始值</button></div>
+      <div class="metric" aria-live="polite" aria-atomic="true"><div class="small">相邻亮纹间距 Δx</div><div><strong id="spacing">1.2656</strong><span class="unit">mm</span></div></div>
+      <div id="fields"></div>
+      <p class="err" id="error" role="alert"></p>
+    </section>
+  </div>
+  <div class="notes">
+    <article class="note">
+      <h2>从光程差到条纹</h2>
+      <div class="eq"><span>Δx = <span class="frac"><span>λD</span><span>d</span></span></span><span>　</span><span><span class="frac"><span>I</span><span>I<sub>max</sub></span></span> = cos²(<span class="frac"><span>πx</span><span>Δx</span></span>)</span></div>
+      <p>两缝等强、同相且相干。在远场小角度近似下，光程差约为 <strong class="frac"><span>dx</span><span>D</span></strong>。相差整数个波长时为亮纹，半整数个波长时为暗纹。<strong>k = 0</strong> 是中央亮纹。</p>
+    </article>
+    <article class="note">
+      <h2>距中心的位置 · mm</h2>
+      <table aria-label="非负级次的亮暗纹位置">
+        <thead><tr><th>级次 k</th><th>亮纹 kΔx</th><th>暗纹 (k + ½)Δx</th></tr></thead>
+        <tbody id="positions"></tbody>
+      </table>
+      <p>负半轴与正半轴对称。表内理论位置可能超出视野。</p>
+    </article>
+  </div>
+</main>
+<footer><span>仅模拟理想窄缝；未计单缝衍射包络。颜色为示意。</span><span id="status" class="notice" role="status">本地计算 · 无需联网</span></footer>
+</div>
+<script id="fringe-math">
+/* Fringe Lab: all public lengths have explicit units; no DOM or dependencies. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.FringeLab = factory();
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+  function positive(value, name) {
+    if (!Number.isFinite(value) || value <= 0) throw new RangeError(name + ' must be finite and positive');
+    return value;
+  }
+
+  function fringeSpacingMm(wavelengthNm, slitGapMm, screenDistanceM) {
+    positive(wavelengthNm, 'wavelengthNm');
+    positive(slitGapMm, 'slitGapMm');
+    positive(screenDistanceM, 'screenDistanceM');
+    // lambda [nm] * D [m] / d [mm] -> delta x [mm]
+    return positive((wavelengthNm * 0.001) * screenDistanceM / slitGapMm, 'fringe spacing');
+  }
+
+  function relativeIntensity(xMm, spacingMm) {
+    if (!Number.isFinite(xMm)) throw new RangeError('xMm must be finite');
+    positive(spacingMm, 'spacingMm');
+    // Reduce first to avoid very large arguments to cosine.
+    const fraction = (xMm % spacingMm) / spacingMm;
+    return Math.cos(Math.PI * fraction) ** 2;
+  }
+
+  return Object.freeze({ fringeSpacingMm, relativeIntensity });
+});
+</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const { fringeSpacingMm, relativeIntensity } = window.FringeLab;
+const specs = [
+  {id:'wavelength', label:'波长', symbol:'λ', unit:'nm', min:400, max:700, step:0.1, initial:632.8},
+  {id:'gap', label:'双缝间距', symbol:'d', unit:'mm', min:0.2, max:1, step:0.01, initial:0.5},
+  {id:'distance', label:'屏距', symbol:'D', unit:'m', min:0.5, max:2, step:0.01, initial:1}
+];
+for (const s of specs) {
+  const attrs = ' min="'+s.min+'" max="'+s.max+'" step="'+s.step+'" value="'+s.initial+'"';
+  const field = document.createElement('div');
+  field.className = 'field';
+  field.innerHTML = '<div class="range-head"><label for="'+s.id+'">'+s.label+' <em>'+s.symbol+'</em></label><div class="val"><input id="'+s.id+'" type="number" inputmode="decimal" aria-describedby="'+s.id+'-unit error"'+attrs+'><small id="'+s.id+'-unit">'+s.unit+'</small></div></div>'+
+     '<input aria-label="'+s.label+'滑块，单位 '+s.unit+'" type="range" id="'+s.id+'-range"'+attrs+'><div class="limits"><span>'+s.min+'</span><span>'+s.max+'</span></div>';
+  $('fields').appendChild(field);
+  const box = $(s.id), range = $(s.id+'-range');
+  box.addEventListener('input', () => {
+    if (box.validity.valid && Number.isFinite(box.valueAsNumber)) range.value = box.value;
+    update();
+  });
+  range.addEventListener('input', () => {box.value = range.value; update()});
+}
+let last;
+const plot = $('plot'), ctx = plot.getContext('2d');
+const probe = $('position');
+const fixed = (n,d=4) => n.toFixed(d);
+function update() {
+  const invalid = specs.filter(s => {
+    const el = $(s.id);
+    const bad = !el.validity.valid || !Number.isFinite(el.valueAsNumber);
+    el.setAttribute('aria-invalid',String(bad));
+    return bad;
+  });
+  $('save').disabled = !!invalid.length;
+  if (invalid.length) {
+    const s=invalid[0];
+    $('error').textContent = s.label+'请输入 '+s.min+' 至 '+s.max+' '+s.unit+'，步长 '+s.step+'。图表保留上次有效结果。';
+    return;
+  }
+  $('error').textContent = '';
+  const [wave,gap,distance] = specs.map(s => $(s.id).valueAsNumber);
+  const spacing = fringeSpacingMm(wave,gap,distance);
+  last = {wave,gap,distance,spacing};
+  $('spacing').textContent = fixed(spacing);
+  $('positions').innerHTML = [0,1,2].map(k => '<tr><td>'+k+'</td><td>'+fixed(k*spacing)+'</td><td>'+fixed((k+.5)*spacing)+'</td></tr>').join('');
+  draw();
+}
+function layout(){
+  const {width:w,height:h} = plot.getBoundingClientRect();
+  const l=34, r=w-14;
+  return {w,h,l,r,span:Number($('span').value),top:h*.49,btm:h-45,strip:h*.295};
+}
+function sampleColor(nm) {
+  // Approximate visible spectrum, not a photometric color conversion.
+  if(nm<440) return [(440-nm)/50,0,1];
+  if(nm<490) return [0,(nm-440)/50,1];
+  if(nm<510) return [0,1,(510-nm)/20];
+  if(nm<580) return [(nm-510)/70,1,0];
+  if(nm<645) return [1,(645-nm)/65,0];
+  return [1,0,0];
+}
+function draw() {
+  if (!last) return;
+  const {wave,spacing} = last;
+  const {w,h,l,r,span,top,btm,strip} = layout();
+  if (w<90 || h<120) return;
+  const dense=(r-l)*spacing/(2*span)<6;
+  $('probe-hint').textContent = dense ? '条纹较密，建议缩小视野或横屏查看。探针读数不受显示精度影响。' : '在图上点选读数，或聚焦滑块后用方向键微调。';
+  const dpr=Math.min(3,Math.max(dense?3:1,window.devicePixelRatio||1));
+  plot.width=Math.round(w*dpr); plot.height=Math.round(h*dpr);
+  ctx.setTransform(plot.width/w,0,0,plot.height/h,0,0);
+  const toX=mm => l+(mm+span)*(r-l)/(2*span);
+  const toY=i => btm-i*(btm-top);
+  const toMM=x => ((x-l)/(r-l)*2-1)*span;
+  const color=sampleColor(wave);
+  function line(x1,y1,x2,y2,c,width=1) {
+    ctx.strokeStyle=c;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  }
+  const text=(s,x,y,align='left',c='#adbec4')=>{
+    ctx.font='12px system-ui, sans-serif';ctx.fillStyle=c;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(s,x,y);
+  };
+  ctx.save();
+  ctx.beginPath();ctx.rect(l,9,r-l,strip);ctx.clip();
+  const cols=Math.ceil((r-l)*dpr);
+  for (let j=0;j<cols;j++) {
+    const x=l+j*(r-l)/cols;
+    const intensity=relativeIntensity(toMM(x),spacing);
+    const rgb=color.map((channel,k) => Math.round([5,9,13][k]+intensity**.65*(28+208*channel)));
+    ctx.fillStyle='rgb('+rgb.join(',')+')';
+    ctx.fillRect(x,9,(r-l)/cols+0.3,strip);
+  }
+  ctx.restore();
+  text('相对光强',l,top-20);
+  for (const i of [0,.5,1]){
+    const y=toY(i);
+    line(l,y,r,y,'#364247');
+    text(i.toFixed(1),l-7,y,'right');
+  }
+  const steps=w<380?4:8;
+  for(let j=0;j<=steps;j++){
+    const mm=span*(2*j/steps-1);
+    const x=toX(mm);
+    line(x,top,x,btm,'#2b393f');
+    text(String(mm),x,btm+15,'center');
+  }
+  text('位置 x / mm',(l+r)/2,h-8,'center');
+  const curve = new Path2D();
+  for(let j=0;j<=cols;j++) {
+    const x=l+(r-l)*j/cols;
+    const y=toY(relativeIntensity(toMM(x),spacing));
+    if (!j) curve.moveTo(x,y); else curve.lineTo(x,y);
+  }
+  ctx.lineWidth=1.7;ctx.strokeStyle='#91e4cd';ctx.stroke(curve);
+  curve.lineTo(r,btm);curve.lineTo(l,btm);curve.closePath();
+  const fill=ctx.createLinearGradient(0,top,0,btm);
+  fill.addColorStop(0,'rgba(117,221,197,.18)');fill.addColorStop(1,'rgba(117,221,197,.015)');
+  ctx.fillStyle=fill;ctx.fill(curve);
+  const pos=probe.valueAsNumber, intensity=relativeIntensity(pos,spacing);
+  const px=toX(pos),py=toY(intensity);
+  ctx.setLineDash([3,4]);line(px,5,px,btm,'rgba(255,255,255,.78)');ctx.setLineDash([]);
+  ctx.beginPath();ctx.arc(px,py,4.3,0,2*Math.PI);ctx.fillStyle='#fff';ctx.fill();
+  ctx.lineWidth=2;ctx.strokeStyle='#137868';ctx.stroke();
+  $('location').textContent=fixed(pos,3)+' mm';
+  $('level').textContent=fixed(intensity);
+  probe.setAttribute('aria-valuetext',fixed(pos,3)+' 毫米，相对光强 '+fixed(intensity));
+}
+function setProbe(e) {
+  const {l,r,span}=layout();
+  const x=e.clientX-plot.getBoundingClientRect().left;
+  probe.value=(((x-l)/(r-l)*2-1)*span).toFixed(3);
+  draw();
+}
+plot.addEventListener('pointerdown', e=>{
+  if (!e.isPrimary) return;
+  plot.setPointerCapture(e.pointerId);
+  setProbe(e);
+});
+plot.addEventListener('pointermove', e=>{ if(e.isPrimary&&plot.hasPointerCapture(e.pointerId)) setProbe(e) });
+probe.addEventListener('input',draw);
+function updateSpan() {
+  const span=Number($('span').value), value=probe.value;
+  probe.min=-span;probe.max=span;probe.value=value;
+  draw();
+}
+$('span').addEventListener('change',updateSpan);
+$('reset').addEventListener('click',()=>{
+  for (const s of specs) $(s.id).value=$(s.id+'-range').value=s.initial;
+  $('span').value=4;probe.value=0;updateSpan();update();
+  $('status').textContent='已恢复初始值';
+});
+$('save').addEventListener('click',()=>{
+  if (!last || $('save').disabled) return;
+  const {wave,gap,distance,spacing}=last;
+  const span=Number($('span').value);
+  const rows=['x_mm,relative_intensity,wavelength_nm,slit_gap_mm,distance_m,spacing_mm'];
+  for(let i=0;i<=1600;i++){
+    const mm=(i-800)*span/800;
+    rows.push([fixed(mm,6),fixed(relativeIntensity(mm,spacing),9),wave,gap,distance,fixed(spacing,9)].join(','));
+  }
+  const url=URL.createObjectURL(new Blob([rows.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='fringe-'+wave+'nm.csv';
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+  $('status').textContent='已生成 1601 行模拟数据';
+});
+window.addEventListener('resize',draw);
+update();
+</script>
+</body>
+</html>
